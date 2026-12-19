@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reprolab
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: local-reprolab
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d reprolab"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://lab:local-reprolab@db/reprolab
+    volumes:
+      - checkpoints:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/dashboard', timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 8
+volumes:
+  postgres:
+  checkpoints:

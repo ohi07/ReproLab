@@ -1,0 +1,14 @@
+.env
+.venv/
+.reprolab/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+node_modules/
+dist/
+build/
+*.pt
+*.pth
+*.db
+data/
+.git/
